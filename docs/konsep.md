@@ -66,5 +66,8 @@ placeholder/parameter/varian, (5) kejelasan dan ekonomi kata.
 ## Catatan iterasi
 
 - Iterasi 1: draf awal (985 karakter) dengan seluruh beat di atas.
-- Iterasi 2: pengetatan kata — kalimat dipadatkan tanpa membuang beat apa
-  pun, agar formula lebih tajam dibaca sekali jalan (kriteria 5).
+- Iterasi 2: pengetatan kata (964 karakter) — pembuka dipadatkan menjadi
+  perintah langsung ("Ship … in one pass, zero bugs"), "Non-negotiables"
+  menjadi "Hard rules", gate kini eksplisit "fix and rerun", dan laporan
+  akhir meminta "every risk you could not remove". Tidak ada beat yang
+  dibuang; formula lebih tajam dibaca sekali jalan (kriteria 5).
