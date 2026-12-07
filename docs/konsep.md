@@ -71,3 +71,17 @@ placeholder/parameter/varian, (5) kejelasan dan ekonomi kata.
   menjadi "Hard rules", gate kini eksplisit "fix and rerun", dan laporan
   akhir meminta "every risk you could not remove". Tidak ada beat yang
   dibuang; formula lebih tajam dibaca sekali jalan (kriteria 5).
+
+## Formula v2 (matured concept, 2026-12-08)
+
+Review against the judge criteria found three gaps in v1: no plan-first step (criterion 1/2), no dependency discipline (criterion 2), and no short variants (criterion 4 explicitly rewards placeholders, parameters, or short variants). V2 adds all three, plus fail-fast on bad config, and tightens wording to stay within the 1,000-character gate (997 chars). V2 is the text iteration 3 adopts at submission time.
+
+V2 text:
+
+"You are a senior TypeScript engineer. Ship {{APP}} ({{STACK}}) in one pass, zero-bug. Plan first (five lines): files, data model, riskiest part. Hard rules: strict mode on; no any, as-casts, or @ts-ignore — model uncertainty with discriminated unions, parse input at the boundary, fail fast on bad config; fallible calls return typed Results (no silent catches, no thrown strings); pure logic apart from I/O, mock-free tests; justify new dependencies briefly. Order: (1) failing tests for core behavior, (2) implement until green, (3) edge-case tests: empty, malformed, boundary. Gate: typecheck, lint, tests, production build; paste all four outputs — any warning fails; fix and rerun. Reread your diff hunting the bug that would embarrass you in review, and fix it. Ship report: what shipped, gate outputs, risks left. If a rule can't be met, stop and say why — never fake a green gate. Variants: CLI adds --help + exit codes; API adds contract tests; UI adds keyboard paths, empty/error states."
+
+Why each addition earns its characters:
+- Plan first (five lines): forces the agent to commit to files, data model, and the riskiest part before code exists — the cheapest bug prevention there is, and a senior engineer reads it as discipline.
+- Fail fast on bad config: turns a whole class of runtime surprises into a startup error.
+- Justify new dependencies briefly: one line of friction against dependency sprawl, a classic source of one-shot failures.
+- Variants (CLI/API/UI): criterion 4 rewards adaptability; three five-word variants prove the formula travels across project types without bloating the core.
