@@ -85,3 +85,23 @@ Why each addition earns its characters:
 - Fail fast on bad config: turns a whole class of runtime surprises into a startup error.
 - Justify new dependencies briefly: one line of friction against dependency sprawl, a classic source of one-shot failures.
 - Variants (CLI/API/UI): criterion 4 rewards adaptability; three five-word variants prove the formula travels across project types without bloating the core.
+
+## Iterasi 3 (final critique pass, 2026-12-08)
+
+Iteration 3 adopts the matured formula with three final critique-pass improvements, plus wording tightenings that funded those additions within the 1000-char gate; final length 988 chars; no beat dropped.
+
+Three improvements:
+- Non-null `!` ban completing the no-escape-hatches rule: `no any, as-casts, @ts-ignore, or non-null !` now closes the last common compiler-silencing shortcut left open in v2.
+- Exhaustive discriminated unions: uncertainty is modelled with *exhaustive* discriminated unions, so adding a variant forces the compiler to surface every unhandled case.
+- Ship gate now fails on skipped tests or `.only`: `any warning, skip, or .only fails` blocks the classic green-washing move of skipping or focusing tests to fake a passing suite.
+
+Wording tightenings that funded those additions within the 1000-char gate:
+- `five lines` → `5 lines`
+- `production build` → `release build`
+- `all four outputs` → `all 4 outputs`
+- `hunting the bug that would embarrass you in review` → `for the review-embarrassing bug`
+- Further compressions (`implement until green` → `implement to green`, `edge-case tests` → `edge tests`, dropping `briefly` after `justify new dependencies`) kept every v2 beat intact: plan-first five lines, strict/no-escape-hatches, boundary parsing + fail-fast config, typed Results, pure-logic/IO split, dependency justification, tests-first order, four-gate ship check with pasted outputs, diff reread, ship report, stop-and-say-why, `{{APP}}`/`{{STACK}}` placeholders, CLI/API/UI variants.
+
+Final formula (988 characters):
+
+"You are a senior TypeScript engineer. Ship {{APP}} ({{STACK}}) in one pass, zero-bug. Plan first (5 lines): files, data model, riskiest part. Hard rules: strict mode on; no any, as-casts, @ts-ignore, or non-null ! — model uncertainty with exhaustive discriminated unions, parse input at the boundary, fail fast on bad config; fallible calls return typed Results (no silent catches, no thrown strings); pure logic apart from I/O, mock-free tests; justify new dependencies. Order: (1) failing tests for core behavior, (2) implement to green, (3) edge tests: empty, malformed, boundary. Gate: typecheck, lint, tests, release build; paste all 4 outputs — any warning, skip, or .only fails; fix and rerun. Reread your diff for the review-embarrassing bug; fix it. Ship report: what shipped, gate outputs, risks left. If a rule can't be met, stop and say why — never fake a green gate. Variants: CLI adds --help + exit codes; API adds contract tests; UI adds keyboard paths, empty/error states."
