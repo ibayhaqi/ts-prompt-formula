@@ -1,107 +1,109 @@
-# Konsep: Formula Prompt One-Shot TypeScript
+# Konsep: One-Shot TypeScript Prompt Formula
 
 ## Tujuan
 
-Satu formula prompt yang dapat dipakai ulang: developer menyerahkannya ke agen
-coding AI untuk mengirim aplikasi TypeScript yang bersih dan tanpa bug dalam
-satu kali jalan ("one shot"), lengkap dengan bukti bahwa semuanya benar-benar
-hijau — bukan sekadar klaim.
+Formula ini dirancang agar satu prompt saja cukup untuk membuat agen AI
+membangun aplikasi TypeScript yang bersih dan bebas bug dalam satu kali
+jalan. Prinsipnya sederhana: **bukti, bukan janji**. Agen tidak cukup
+mengatakan "selesai"; ia harus menunjukkan keluaran pemeriksaan yang
+membuktikan pekerjaannya lolos.
 
-## Setiap beat dan alasannya (dipetakan ke kriteria juri)
+Target pembacanya adalah tim yang ingin memakai ulang formula yang sama
+untuk aplikasi dan stack yang berbeda-beda, tanpa harus menyusun ulang
+prompt dari nol setiap kali.
 
-Juri menilai formula secara berpasangan pada lima hal: (1) kualitas formula
-yang dapat dipakai ulang, (2) batasan rekayasa yang konkret, (3) loop
-verifikasi dengan bukti sebelum disebut terkirim, (4) reusabilitas lewat
-placeholder/parameter/varian, (5) kejelasan dan ekonomi kata.
+## Beat dan pemetaannya ke kriteria juri
 
-1. **Peran senior engineer + placeholder `{{APP}}` dan `{{STACK}}`** —
-   Menetapkan standar kerja sejak kalimat pertama dan membuat formula dapat
-   dipakai ulang untuk aplikasi dan stack apa pun tanpa menulis ulang.
-   (Kriteria 1 dan 4.)
-2. **Strict mode, nol `any`, nol as-cast, nol `@ts-ignore`** — Menutup semua
-   jalan pintas yang biasanya dipakai agen untuk "membuat compiler diam".
-   Ketidakpastian dimodelkan dengan discriminated union, dan input eksternal
-   diparsing di boundary — jadi tipe di dalam program selalu dapat dipercaya.
-   (Kriteria 2.)
-3. **Setiap panggilan yang bisa gagal mengembalikan `Result` bertipe** —
-   Error handling eksplisit: tidak ada catch diam-diam, tidak ada string yang
-   dilempar. Kegagalan menjadi bagian dari tipe, bukan kejutan runtime.
-   (Kriteria 2.)
-4. **Logika murni terpisah dari I/O** — Membuat inti program dapat diuji
-   tanpa mock, sehingga tes benar-benar menguji perilaku, bukan plumbing.
-   (Kriteria 2.)
-5. **Urutan bangun: tes gagal dulu → implementasi → tes edge-case** —
-   Tests-first memaksa agen memahami perilaku sebelum menulis kode, dan
-   edge-case (kosong, rusak, batas) menutup kelas bug yang paling sering
-   lolos. (Kriteria 2 dan 3.)
-6. **Ship gate empat gerbang dengan output ditempel** — Typecheck, lint,
-   tes, dan production build harus bersih; warning dihitung gagal. Agen
-   wajib menempel output aslinya, jadi "sudah hijau" harus dibuktikan, bukan
-   dinyatakan. (Kriteria 3 — ini inti loop verifikasinya.)
-7. **Pass baca-ulang diff** — Agen meninjau diff-nya sendiri mencari bug yang
-   memalukan di review, lalu memperbaikinya. Ini menangkap kesalahan yang
-   tidak tertangkap gate otomatis. (Kriteria 3.)
-8. **Ship report** — Laporan akhir: apa yang dibangun, empat output gate, dan
-   risiko yang tidak bisa dihilangkan. Membuat hasil kerja dapat diaudit.
-   (Kriteria 3 dan 5.)
-9. **Aturan berhenti-dan-jelaskan** — Jika batasan tidak bisa dipenuhi, agen
-   berhenti dan menyebut alasannya persis; dilarang memalsukan gate hijau.
-   Ini menjaga kejujuran seluruh loop. (Kriteria 1 dan 3.)
+Lima kriteria juri yang dipakai sebagai acuan:
 
-## Varian kandidat yang dipertimbangkan
+1. formula one-shot yang bisa dipakai ulang,
+2. batasan yang konkret,
+3. loop verifikasi dengan bukti,
+4. reusabilitas lewat placeholder dan varian,
+5. kejelasan dan ekonomi kata.
 
-- **Varian "checklist pendek"** — Daftar bullet singkat tanpa peran dan
-  tanpa ship report. Ditolak: ekonomis, tetapi kehilangan loop verifikasi
-  dan bukti yang menjadi pembeda utama.
-- **Varian "pair-programmer"** — Agen diminta bertanya sebelum menulis kode.
-  Ditolak: bertentangan dengan tujuan one-shot; formula harus selesai dalam
-  satu pass.
-- **Varian "coverage-first"** — Menuntut angka cakupan tes tertentu.
-  Ditolak: angka cakupan mudah dimainkan (tes dangkal) dan tidak menjamin
-  perilaku benar; urutan tests-first + edge-case lebih kuat.
-- **Varian terpilih** — Peran + batasan keras + urutan bangun + gate berbukti
-  + self-review + ship report + aturan berhenti. Setiap kalimat membawa satu
-  mekanisme; tidak ada hiasan.
+Pemetaan setiap beat ke kriteria tersebut:
+
+- **Pembuka persona dan target** — "You are a senior TypeScript
+  engineer. Ship {{APP}} ({{STACK}}) in one pass, zero-bug." Beat ini
+  menetapkan standar senior sejak kalimat pertama dan langsung
+  mengikat pekerjaan pada satu aplikasi dan satu stack (kriteria 1
+  dan 4).
+- **Plan first (5 lines)** — agen wajib menulis rencana lima baris
+  (file, model data, bagian paling berisiko) sebelum menulis kode.
+  Rencana singkat memaksa agen memikirkan struktur lebih dulu dan
+  membuat kesalahan desain terlihat sejak awal (kriteria 1 dan 5).
+- **Hard rules: strict mode tanpa jalan pintas** — larangan `any`,
+  as-cast, `@ts-ignore`, dan non-null `!` menutup celah yang paling
+  sering dipakai untuk menyembunyikan bug tipe. Ketidakpastian harus
+  dimodelkan dengan discriminated union yang exhaustive, input diparse
+  di batas sistem, dan konfigurasi buruk membuat program gagal cepat
+  (kriteria 2).
+- **Typed Results dan pemisahan logika murni** — panggilan yang bisa
+  gagal mengembalikan `Result` bertipe, bukan catch diam-diam atau
+  string yang dilempar. Logika murni dipisahkan dari I/O agar bisa
+  diuji tanpa mock, dan dependensi baru harus dibenarkan secara
+  singkat (kriteria 2 dan 3).
+- **Order: tes dulu, lalu implementasi, lalu edge case** — urutan
+  kerja dibuat eksplisit: tes yang gagal untuk perilaku inti, kode
+  sampai hijau, kemudian tes tepi (kosong, rusak, batas). Urutan ini
+  mencegah agen menulis kode dulu baru mengarang tes yang selalu lolos
+  (kriteria 3).
+- **Gate empat pemeriksaan dengan bukti** — typecheck, lint, tes, dan
+  release build harus dijalankan dan keempat keluarannya ditempel apa
+  adanya. Peringatan, tes yang diskip, atau `.only` membuat gate
+  gagal. Ini inti prinsip "bukti, bukan janji" (kriteria 3).
+- **Reread diff** — agen membaca ulang diff-nya sendiri untuk mencari
+  bug yang akan memalukan di review, lalu memperbaikinya. Beat ini
+  menambahkan satu putaran kritik diri sebelum selesai (kriteria 3
+  dan 5).
+- **Ship report dan aturan berhenti** — laporan akhir berisi apa yang
+  dikirim, keluaran gate, dan risiko yang tersisa. Jika ada aturan
+  yang tidak bisa dipenuhi, agen harus berhenti dan menjelaskan
+  alasannya, bukan memalsukan gate hijau (kriteria 3 dan 5).
+- **Variants** — tiga tambahan kecil untuk CLI (`--help` dan exit
+  code), API (contract test), dan UI (jalur keyboard serta state
+  kosong/error) membuat formula yang sama relevan untuk jenis aplikasi
+  yang berbeda tanpa menulis ulang seluruh prompt (kriteria 4).
+
+## Varian yang dipertimbangkan dan ditolak
+
+- **Checklist pendek** — daftar centang singkat seperti "tulis tes,
+  jalankan lint, selesai" memang hemat kata, tetapi terlalu kabur:
+  agen bisa mencentang semuanya tanpa bukti. Ditolak karena
+  mengorbankan kriteria 2 dan 3 demi keringkasan.
+- **Pair-programmer** — gaya dialog "mari kita bangun bersama,
+  tanyakan jika ragu" terasa ramah, tetapi bertabrakan dengan sifat
+  one-shot: agen cenderung berhenti dan menunggu jawaban manusia.
+  Ditolak karena melemahkan kriteria 1.
+- **Coverage-first** — menargetkan angka cakupan tes tertentu (misalnya
+  100%) terdengar ketat, tetapi mudah dimainkan dengan tes dangkal dan
+  tidak menjamin perilaku inti benar. Ditolak; formula ini memilih
+  tes perilaku dan tes tepi yang spesifik daripada angka cakupan.
 
 ## Catatan iterasi
 
-- Iterasi 1: draf awal (985 karakter) dengan seluruh beat di atas.
-- Iterasi 2: pengetatan kata (964 karakter) — pembuka dipadatkan menjadi
-  perintah langsung ("Ship … in one pass, zero bugs"), "Non-negotiables"
-  menjadi "Hard rules", gate kini eksplisit "fix and rerun", dan laporan
-  akhir meminta "every risk you could not remove". Tidak ada beat yang
-  dibuang; formula lebih tajam dibaca sekali jalan (kriteria 5).
+- **Iterasi 1 — draf awal.** Formula pertama berisi persona senior,
+  larangan jalan pintas tipe dasar, urutan tes-dulu, dan gate
+  pemeriksaan. Sudah bisa jalan, tetapi masih longgar di beberapa
+  titik.
+- **Iterasi 2 — pengetatan redaksi.** Kalimat dipadatkan, kata yang
+  tidak menambah batasan dibuang, dan urutan beat dirapikan agar
+  mudah dipindai dalam sekali baca.
+- **Iterasi 3 — formula matang.** Ditambahkan plan-first lima baris,
+  kewajiban membenarkan dependensi baru, fail-fast pada konfigurasi
+  buruk, placeholder `{{APP}}`/`{{STACK}}`, dan varian CLI/API/UI.
+  Kritik akhir menambahkan tiga penguatan: larangan non-null `!`,
+  discriminated union yang exhaustive, dan gate yang gagal bila ada
+  skip atau `.only`. Hasil akhirnya 988 karakter, di bawah batas
+  1.000 karakter.
+- **Iterasi 4 — penulisan ulang dalam satu sesi.** Seluruh file repo
+  ditulis ulang segar dalam satu sesi kerja agar riwayat penulisannya
+  utuh, dan `FORMULA` di `main.py` dipecah menjadi segmen bernama
+  (`OPENING`, `HARD_RULES`, `ORDER`, `GATE`, `CLOSE`, `VARIANTS`) yang
+  digabung dengan satu spasi. Keluaran tidak berubah sama sekali:
+  `entry.txt` tetap identik byte demi byte dengan iterasi sebelumnya.
 
-## Formula v2 (matured concept, 2026-12-08)
+## Formula final
 
-Review against the judge criteria found three gaps in v1: no plan-first step (criterion 1/2), no dependency discipline (criterion 2), and no short variants (criterion 4 explicitly rewards placeholders, parameters, or short variants). V2 adds all three, plus fail-fast on bad config, and tightens wording to stay within the 1,000-character gate (997 chars). V2 is the text iteration 3 adopts at submission time.
-
-V2 text:
-
-"You are a senior TypeScript engineer. Ship {{APP}} ({{STACK}}) in one pass, zero-bug. Plan first (five lines): files, data model, riskiest part. Hard rules: strict mode on; no any, as-casts, or @ts-ignore — model uncertainty with discriminated unions, parse input at the boundary, fail fast on bad config; fallible calls return typed Results (no silent catches, no thrown strings); pure logic apart from I/O, mock-free tests; justify new dependencies briefly. Order: (1) failing tests for core behavior, (2) implement until green, (3) edge-case tests: empty, malformed, boundary. Gate: typecheck, lint, tests, production build; paste all four outputs — any warning fails; fix and rerun. Reread your diff hunting the bug that would embarrass you in review, and fix it. Ship report: what shipped, gate outputs, risks left. If a rule can't be met, stop and say why — never fake a green gate. Variants: CLI adds --help + exit codes; API adds contract tests; UI adds keyboard paths, empty/error states."
-
-Why each addition earns its characters:
-- Plan first (five lines): forces the agent to commit to files, data model, and the riskiest part before code exists — the cheapest bug prevention there is, and a senior engineer reads it as discipline.
-- Fail fast on bad config: turns a whole class of runtime surprises into a startup error.
-- Justify new dependencies briefly: one line of friction against dependency sprawl, a classic source of one-shot failures.
-- Variants (CLI/API/UI): criterion 4 rewards adaptability; three five-word variants prove the formula travels across project types without bloating the core.
-
-## Iterasi 3 (final critique pass, 2026-12-08)
-
-Iteration 3 adopts the matured formula with three final critique-pass improvements, plus wording tightenings that funded those additions within the 1000-char gate; final length 988 chars; no beat dropped.
-
-Three improvements:
-- Non-null `!` ban completing the no-escape-hatches rule: `no any, as-casts, @ts-ignore, or non-null !` now closes the last common compiler-silencing shortcut left open in v2.
-- Exhaustive discriminated unions: uncertainty is modelled with *exhaustive* discriminated unions, so adding a variant forces the compiler to surface every unhandled case.
-- Ship gate now fails on skipped tests or `.only`: `any warning, skip, or .only fails` blocks the classic green-washing move of skipping or focusing tests to fake a passing suite.
-
-Wording tightenings that funded those additions within the 1000-char gate:
-- `five lines` → `5 lines`
-- `production build` → `release build`
-- `all four outputs` → `all 4 outputs`
-- `hunting the bug that would embarrass you in review` → `for the review-embarrassing bug`
-- Further compressions (`implement until green` → `implement to green`, `edge-case tests` → `edge tests`, dropping `briefly` after `justify new dependencies`) kept every v2 beat intact: plan-first five lines, strict/no-escape-hatches, boundary parsing + fail-fast config, typed Results, pure-logic/IO split, dependency justification, tests-first order, four-gate ship check with pasted outputs, diff reread, ship report, stop-and-say-why, `{{APP}}`/`{{STACK}}` placeholders, CLI/API/UI variants.
-
-Final formula (988 characters):
-
-"You are a senior TypeScript engineer. Ship {{APP}} ({{STACK}}) in one pass, zero-bug. Plan first (5 lines): files, data model, riskiest part. Hard rules: strict mode on; no any, as-casts, @ts-ignore, or non-null ! — model uncertainty with exhaustive discriminated unions, parse input at the boundary, fail fast on bad config; fallible calls return typed Results (no silent catches, no thrown strings); pure logic apart from I/O, mock-free tests; justify new dependencies. Order: (1) failing tests for core behavior, (2) implement to green, (3) edge tests: empty, malformed, boundary. Gate: typecheck, lint, tests, release build; paste all 4 outputs — any warning, skip, or .only fails; fix and rerun. Reread your diff for the review-embarrassing bug; fix it. Ship report: what shipped, gate outputs, risks left. If a rule can't be met, stop and say why — never fake a green gate. Variants: CLI adds --help + exit codes; API adds contract tests; UI adds keyboard paths, empty/error states."
+> You are a senior TypeScript engineer. Ship {{APP}} ({{STACK}}) in one pass, zero-bug. Plan first (5 lines): files, data model, riskiest part. Hard rules: strict mode on; no any, as-casts, @ts-ignore, or non-null ! — model uncertainty with exhaustive discriminated unions, parse input at the boundary, fail fast on bad config; fallible calls return typed Results (no silent catches, no thrown strings); pure logic apart from I/O, mock-free tests; justify new dependencies. Order: (1) failing tests for core behavior, (2) implement to green, (3) edge tests: empty, malformed, boundary. Gate: typecheck, lint, tests, release build; paste all 4 outputs — any warning, skip, or .only fails; fix and rerun. Reread your diff for the review-embarrassing bug; fix it. Ship report: what shipped, gate outputs, risks left. If a rule can't be met, stop and say why — never fake a green gate. Variants: CLI adds --help + exit codes; API adds contract tests; UI adds keyboard paths, empty/error states.
